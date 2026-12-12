@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { submitIntake } from '@/lib/submit-intake';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -12,16 +13,11 @@ import { FormField } from '@/components/forms/FormField';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { TagsInput } from '@/components/forms/TagsInput';
 import { StateSelect } from '@/components/forms/StateSelect';
-import { FileUpload } from '@/components/forms/FileUpload';
 import { candidateRegistrationBaseSchema } from '@/lib/validations/candidate-registration';
-import type { CandidateRegistrationFormData } from '@/lib/validations/candidate-registration';
 import { jobCategories } from '@/lib/config';
 import { CheckCircle, ArrowRight, ArrowLeft, Loader2, Shield, Clock, Users } from 'lucide-react';
 
-// Modify schema to make resume optional for web upload
-const webCandidateRegistrationSchema = candidateRegistrationBaseSchema.omit({ resume: true }).extend({
-  resume: z.any().optional(),
-});
+const webCandidateRegistrationSchema = candidateRegistrationBaseSchema.omit({ resume: true });
 
 type WebCandidateRegistrationFormData = z.infer<typeof webCandidateRegistrationSchema>;
 
@@ -52,7 +48,7 @@ const SHIFTS = [
 ];
 
 export default function ApplyPage() {
-  const router = useRouter();
+  const [reference, setReference] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -142,19 +138,24 @@ export default function ApplyPage() {
     setSubmitError(null);
 
     try {
-      // TODO: Implement server action
-      console.log('Form data:', data);
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Redirect to confirmation page
-      router.push('/apply/confirmation');
+      const saved = await submitIntake('candidate', data);
+      setReference(saved.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setSubmitError('Something went wrong. Please try again or call us at (XXX) XXX-XXXX.');
+      setSubmitError(error instanceof Error ? error.message : 'Submission failed. Please try again.');
       setIsSubmitting(false);
     }
   };
+
+  if (reference) {
+    return (
+      <main className="container mx-auto max-w-2xl px-4 py-16" role="status">
+        <h1 className="mb-3 text-3xl font-bold">Submission received</h1>
+        <p>Your reference is {reference}.</p>
+        <Link href="/" className="mt-4 inline-block text-blue-700 underline">Return to the homepage</Link>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -746,14 +747,7 @@ export default function ApplyPage() {
             {/* Help Text */}
             <div className="mt-8 text-center text-sm text-gray-600">
               <p>
-                Need help or have questions? Call us at{' '}
-                <a href="tel:+1234567890" className="text-blue-600 font-semibold hover:text-blue-700">
-                  (XXX) XXX-XXXX
-                </a>
-                {' '}or email{' '}
-                <a href="mailto:jobs@example.com" className="text-blue-600 font-semibold hover:text-blue-700">
-                  jobs@example.com
-                </a>
+                Need help? <Link href="/contact" className="text-blue-600 underline">Contact us</Link>.
               </p>
             </div>
           </div>

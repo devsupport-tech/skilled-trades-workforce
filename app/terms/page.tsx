@@ -226,15 +226,11 @@ export default function TermsPage() {
                 <div className="space-y-2 text-gray-700">
                   <p>
                     <strong>Email:</strong>{' '}
-                    <a href="mailto:legal@example.com" className="text-blue-600 hover:text-blue-700">
-                      legal@example.com
-                    </a>
+                    <Link href="/contact" className="text-blue-600 underline">Contact us</Link>
                   </p>
                   <p>
                     <strong>Phone:</strong>{' '}
-                    <a href="tel:+1234567890" className="text-blue-600 hover:text-blue-700">
-                      (XXX) XXX-XXXX
-                    </a>
+                    <Link href="/contact" className="text-blue-600 underline">Contact form</Link>
                   </p>
                   <p>
                     <strong>Address:</strong> Greater Houston Area, Texas

@@ -1,13 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Metadata } from 'next';
+import { submitIntake } from '@/lib/submit-intake';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Phone,
-  Mail,
   MapPin,
   Clock,
   Send,
@@ -17,20 +15,6 @@ import {
 } from 'lucide-react';
 
 const contactInfo = [
-  {
-    title: 'Phone',
-    icon: Phone,
-    primary: '(XXX) XXX-XXXX',
-    secondary: 'Mon-Fri 8am-6pm CT',
-    href: 'tel:+1234567890',
-  },
-  {
-    title: 'Email',
-    icon: Mail,
-    primary: 'info@example.com',
-    secondary: 'We respond within 24 hours',
-    href: 'mailto:info@example.com',
-  },
   {
     title: 'Office',
     icon: MapPin,
@@ -57,7 +41,7 @@ const quickLinks = [
   },
   {
     title: 'For Job Seekers',
-    description: 'Looking for work? Register with us and access thousands of opportunities.',
+    description: 'Looking for work? Register to be considered for staffing opportunities.',
     icon: Users,
     href: '/apply',
     cta: 'Register Now',
@@ -74,10 +58,22 @@ export default function ContactPage() {
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reference, setReference] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement form submission
-    console.log('Form submitted:', formData);
+    setIsSubmitting(true);
+    setError('');
+    try {
+      const result = await submitIntake('contact', formData);
+      setReference(result.id);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Submission failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -144,7 +140,7 @@ export default function ContactPage() {
                     </p>
                   </CardHeader>
                   <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    {reference ? <p role="status">Message received. Your reference is {reference}.</p> : <form onSubmit={handleSubmit} className="space-y-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
@@ -243,11 +239,12 @@ export default function ContactPage() {
                         />
                       </div>
 
-                      <Button type="submit" size="lg" className="w-full md:w-auto">
+                      <Button disabled={isSubmitting} type="submit" size="lg" className="w-full md:w-auto">
                         Send Message
                         <Send className="ml-2 h-5 w-5" />
                       </Button>
-                    </form>
+                    {error && <p role="alert" className="text-red-700">{error}</p>}
+                    </form>}
                   </CardContent>
                 </Card>
               </div>
