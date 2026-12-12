@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { submitIntake } from '@/lib/submit-intake';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -59,7 +60,7 @@ const PAY_RATE_TYPES = [
 ];
 
 export default function RequestWorkersPage() {
-  const router = useRouter();
+  const [reference, setReference] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -132,19 +133,24 @@ export default function RequestWorkersPage() {
     setSubmitError(null);
 
     try {
-      // TODO: Implement server action
-      console.log('Form data:', data);
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Redirect to confirmation page
-      router.push('/employers/request-workers/confirmation');
+      const saved = await submitIntake('employer', data);
+      setReference(saved.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setSubmitError('Something went wrong. Please try again or call us at (XXX) XXX-XXXX.');
+      setSubmitError(error instanceof Error ? error.message : 'Submission failed. Please try again.');
       setIsSubmitting(false);
     }
   };
+
+  if (reference) {
+    return (
+      <main className="container mx-auto max-w-2xl px-4 py-16" role="status">
+        <h1 className="mb-3 text-3xl font-bold">Submission received</h1>
+        <p>Your reference is {reference}.</p>
+        <Link href="/" className="mt-4 inline-block text-blue-700 underline">Return to the homepage</Link>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -156,7 +162,7 @@ export default function RequestWorkersPage() {
               Request Workers
             </h1>
             <p className="text-xl text-blue-100">
-              Complete the form below and we'll start finding qualified candidates within 24 hours
+              Tell us which roles you need to fill and when you need workers
             </p>
           </div>
         </div>
@@ -626,14 +632,7 @@ export default function RequestWorkersPage() {
             {/* Help Text */}
             <div className="mt-8 text-center text-sm text-gray-600">
               <p>
-                Need help or have questions? Call us at{' '}
-                <a href="tel:+1234567890" className="text-blue-600 font-semibold hover:text-blue-700">
-                  (XXX) XXX-XXXX
-                </a>
-                {' '}or email{' '}
-                <a href="mailto:staffing@example.com" className="text-blue-600 font-semibold hover:text-blue-700">
-                  staffing@example.com
-                </a>
+                Need help? <Link href="/contact" className="text-blue-600 underline">Contact us</Link>.
               </p>
             </div>
           </div>

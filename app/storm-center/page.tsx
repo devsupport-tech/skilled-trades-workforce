@@ -162,7 +162,7 @@ export default function StormCenterPage() {
             <div className="mt-6 flex items-center justify-center gap-2 text-red-100">
               <Phone className="h-5 w-5" />
               <span className="text-lg">
-                Emergency Line: <a href="tel:+1234567890" className="font-bold hover:text-white">(XXX) XXX-XXXX</a>
+                <Link href="/contact" className="font-bold underline">Contact the staffing team</Link>
               </span>
             </div>
           </div>
